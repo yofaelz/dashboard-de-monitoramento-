@@ -1,0 +1,44 @@
+{
+  "name": "dashboard-de-monitoramento",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "overrides": {
+    "prisma": {
+      "@prisma/config": {
+        "effect": "$effect"
+      }
+    }
+  },
+  "scripts": {
+    "dev:frontend": "npm run dev --workspace @monitoramento/frontend",
+    "dev:backend": "npm run dev --workspace @monitoramento/backend",
+    "build": "npm run build --workspace @monitoramento/frontend && npm run build --workspace @monitoramento/backend",
+    "test": "npm run test --workspace @monitoramento/backend",
+    "prisma:generate": "npm run prisma:generate --workspace @monitoramento/backend",
+    "db:migrate:dev": "npm run db:migrate:dev --workspace @monitoramento/backend",
+    "db:migrate:deploy": "npm run db:migrate:deploy --workspace @monitoramento/backend",
+    "start:production": "npm run db:migrate:deploy && npm run start --workspace @monitoramento/backend",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "effect": "^3.22.5",
+    "eslint": "^9.39.1",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.4.24",
+    "globals": "^16.5.0",
+    "prettier": "^3.6.2",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.48.1"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "@prisma/engines@7.10.1": true,
+    "prisma@7.10.1": true,
+    "@prisma/client@7.10.1": true
+  }
+}

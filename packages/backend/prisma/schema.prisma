@@ -1,0 +1,67 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ServiceStatus {
+  pending
+  online
+  offline
+}
+
+model User {
+  id           String    @id @default(uuid()) @db.Uuid
+  name         String    @db.VarChar(80)
+  email        String    @unique @db.VarChar(254)
+  passwordHash String    @db.VarChar(255)
+  createdAt    DateTime  @default(now()) @db.Timestamptz(3)
+  services     Service[]
+}
+
+model Service {
+  id            String        @id @default(uuid()) @db.Uuid
+  userId        String        @db.Uuid
+  name          String        @db.VarChar(80)
+  url           String        @db.VarChar(2048)
+  status        ServiceStatus @default(pending)
+  lastCheckedAt DateTime?     @db.Timestamptz(3)
+  createdAt     DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime      @updatedAt @db.Timestamptz(3)
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  metrics       Metric[]
+  incidents     Incident[]
+
+  @@unique([userId, url])
+  @@index([userId, createdAt])
+  @@index([status, lastCheckedAt])
+}
+
+model Metric {
+  id              String   @id @default(uuid()) @db.Uuid
+  serviceId       String   @db.Uuid
+  responseTimeMs  Int?
+  httpStatus      Int?
+  available       Boolean
+  error           String?  @db.VarChar(500)
+  checkedAt       DateTime @default(now()) @db.Timestamptz(3)
+  service         Service  @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@index([serviceId, checkedAt])
+  @@index([checkedAt])
+}
+
+model Incident {
+  id             String    @id @default(uuid()) @db.Uuid
+  serviceId      String    @db.Uuid
+  startedAt      DateTime  @default(now()) @db.Timestamptz(3)
+  resolvedAt     DateTime? @db.Timestamptz(3)
+  httpStatus     Int?
+  message        String    @db.VarChar(500)
+  service        Service   @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@index([serviceId, startedAt])
+  @@index([resolvedAt])
+}

@@ -1,0 +1,5 @@
+{
+  "buildCommand": "npm run build --workspace @monitoramento/frontend",
+  "outputDirectory": "packages/frontend/dist",
+  "installCommand": "npm ci"
+}
